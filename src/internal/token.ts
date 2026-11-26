@@ -27,6 +27,7 @@ export function memoryTokenStore(): TokenStore {
 export class TokenProvider {
     private token: StoredToken | undefined
     private stale = false
+    private pending: Promise<string> | undefined
     private readonly key: string
 
     constructor(
@@ -39,7 +40,15 @@ export class TokenProvider {
         this.key = `cerfahub_token_${createHash('sha256').update(`${transport.baseUrl}\0${clientId}`).digest('hex')}`
     }
 
-    async get(): Promise<string> {
+    get(): Promise<string> {
+        this.pending ??= this.resolve().finally(() => {
+            this.pending = undefined
+        })
+
+        return this.pending
+    }
+
+    private async resolve(): Promise<string> {
         if (!this.stale) {
             this.token ??= await this.store.get(this.key)
         }

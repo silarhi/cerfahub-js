@@ -127,4 +127,20 @@ describe('the token', () => {
             expect(request.headers.get('User-Agent')).toBe(`cerfahub-js/${VERSION}`)
         }
     })
+
+    it('is asked once for parallel calls', async () => {
+        const urls: string[] = []
+        const fetch = async (input: string | URL | Request): Promise<Response> => {
+            const url = String(input)
+            urls.push(url)
+
+            return url.endsWith('/oauth/token') ? token() : json(200, [])
+        }
+        const sdk = client(fetch)
+
+        await Promise.all([sdk.versions('15776'), sdk.versions('15776'), sdk.versions('15776')])
+
+        expect(urls.filter((url) => url.endsWith('/oauth/token'))).toHaveLength(1)
+        expect(urls).toHaveLength(4)
+    })
 })
