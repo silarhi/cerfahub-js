@@ -6,6 +6,19 @@ export class TransportError extends CerfaHubError {
     override name = 'TransportError'
 }
 
+export class UnexpectedResponseError extends CerfaHubError {
+    override name = 'UnexpectedResponseError'
+}
+
+export async function parseJson(response: Response): Promise<unknown> {
+    const body = await response.text()
+    try {
+        return JSON.parse(body)
+    } catch (error) {
+        throw new UnexpectedResponseError('The API answered something that is not JSON', { cause: error })
+    }
+}
+
 export interface ApiErrorDetails {
     status: number
     title: string | undefined

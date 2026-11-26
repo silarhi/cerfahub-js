@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { parseJson, UnexpectedResponseError } from '../errors.js'
 import type { Transport } from './transport.js'
 
 export interface StoredToken {
@@ -78,9 +79,9 @@ export class TokenProvider {
                 client_secret: this.clientSecret,
             }).toString()
         )
-        const body = (await response.json()) as { access_token?: unknown; expires_in?: unknown }
-        if (typeof body.access_token !== 'string' || typeof body.expires_in !== 'number') {
-            throw new Error('The token endpoint answered without access_token or expires_in')
+        const body = (await parseJson(response)) as { access_token?: unknown; expires_in?: unknown } | null
+        if (typeof body?.access_token !== 'string' || typeof body.expires_in !== 'number') {
+            throw new UnexpectedResponseError('The token endpoint answered without access_token or expires_in')
         }
 
         return { accessToken: body.access_token, expiresAt: now + Math.max(0, body.expires_in * 1000 - MARGIN) }

@@ -96,6 +96,7 @@ Toutes les erreurs étendent `CerfaHubError`. Celles de l'API étendent `ApiErro
 | `GoneError`            | 410      | version retirée                                              |
 | `ApiError`             | autre    | 400, 406, 413, 5xx                                           |
 | `TransportError`       |          | l'API n'a pas pu être jointe                                 |
+| `UnexpectedResponseError` |       | une réponse qui n'est pas celle de l'API (proxy, mauvaise URL) |
 
 Une erreur 422 donne chaque champ en cause, pour l'afficher sous le bon champ de votre formulaire :
 

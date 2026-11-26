@@ -1,4 +1,4 @@
-import { AuthenticationError } from '../errors.js'
+import { AuthenticationError, parseJson } from '../errors.js'
 import type { TokenProvider } from './token.js'
 import type { Transport } from './transport.js'
 
@@ -47,6 +47,6 @@ export class Http {
     ): Promise<T> {
         const response = await this.send(method, path, { Accept: 'application/json', ...headers }, body, authenticated)
 
-        return (await response.json()) as T
+        return (await parseJson(response)) as T
     }
 }

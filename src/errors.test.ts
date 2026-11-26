@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import {
     ApiError,
     AuthenticationError,
+    CerfaHubError,
     GoneError,
     NotAvailableError,
     NotFoundError,
     PaymentRequiredError,
     RateLimitError,
+    UnexpectedResponseError,
     ValidationError,
 } from './index.js'
 import { client, json, mockFetch } from './test-support.js'
@@ -88,5 +90,22 @@ describe('the errors', () => {
         expect(error.status).toBe(413)
         expect(error.problem).toEqual({})
         expect(error.message).toBe('HTTP 413')
+    })
+
+    it('make a success that is not JSON an UnexpectedResponseError', async () => {
+        const { fetch } = mockFetch(new Response('<html>Portail captif</html>', { status: 200 }))
+
+        const error = await client(fetch)
+            .cerfa('15776')
+            .catch((caught: unknown) => caught)
+
+        expect(error).toBeInstanceOf(UnexpectedResponseError)
+        expect(error).toBeInstanceOf(CerfaHubError)
+    })
+
+    it('make a token answer without token an UnexpectedResponseError', async () => {
+        const { fetch } = mockFetch(json(200, { token_type: 'Bearer' }))
+
+        await expect(client(fetch).versions('15776')).rejects.toBeInstanceOf(UnexpectedResponseError)
     })
 })

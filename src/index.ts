@@ -9,6 +9,7 @@ export {
     PaymentRequiredError,
     RateLimitError,
     TransportError,
+    UnexpectedResponseError,
     ValidationError,
     type Violation,
 } from './errors.js'
