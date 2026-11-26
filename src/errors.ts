@@ -39,9 +39,70 @@ export class AuthenticationError extends ApiError {
     override name = 'AuthenticationError'
 }
 
+export class PaymentRequiredError extends ApiError {
+    override name = 'PaymentRequiredError'
+}
+
+export class NotFoundError extends ApiError {
+    override name = 'NotFoundError'
+}
+
+export class NotAvailableError extends ApiError {
+    override name = 'NotAvailableError'
+}
+
+export class GoneError extends ApiError {
+    override name = 'GoneError'
+}
+
+export interface Violation {
+    propertyPath: string
+    message: string
+    code: string | null
+}
+
+export class ValidationError extends ApiError {
+    override name = 'ValidationError'
+
+    get violations(): Violation[] {
+        const violations = Array.isArray(this.problem.violations) ? (this.problem.violations as unknown[]) : []
+
+        return violations
+            .filter(
+                (violation): violation is Record<string, unknown> => typeof violation === 'object' && violation !== null
+            )
+            .map((violation) => ({
+                propertyPath: typeof violation.propertyPath === 'string' ? violation.propertyPath : '',
+                message: typeof violation.message === 'string' ? violation.message : '',
+                code: typeof violation.code === 'string' ? violation.code : null,
+            }))
+    }
+}
+
+export class RateLimitError extends ApiError {
+    override name = 'RateLimitError'
+
+    get retryAfter(): number | undefined {
+        for (const header of ['Retry-After', 'RateLimit-Reset']) {
+            const value = this.headers.get(header) ?? ''
+            if (/^\d+$/.test(value)) {
+                return Number(value)
+            }
+        }
+
+        return undefined
+    }
+}
+
 const classes: Record<number, typeof ApiError> = {
     401: AuthenticationError,
+    402: PaymentRequiredError,
     403: AuthenticationError,
+    404: NotFoundError,
+    409: NotAvailableError,
+    410: GoneError,
+    422: ValidationError,
+    429: RateLimitError,
 }
 
 export async function errorFromResponse(response: Response): Promise<ApiError> {
