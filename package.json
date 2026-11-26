@@ -1,0 +1,51 @@
+{
+    "name": "@silarhi/cerfahub",
+    "version": "1.0.0",
+    "description": "TypeScript client of the CerfaHub API: fill the official French CERFA forms in PDF from JSON",
+    "license": "MIT",
+    "author": "SILARHI <dev@silarhi.fr>",
+    "type": "module",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/silarhi/cerfahub-js.git"
+    },
+    "homepage": "https://cerfahub.fr/api",
+    "bugs": "https://github.com/silarhi/cerfahub-js/issues",
+    "keywords": [
+        "cerfa",
+        "cerfahub",
+        "pdf",
+        "api-client",
+        "sdk"
+    ],
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        }
+    },
+    "files": [
+        "dist"
+    ],
+    "engines": {
+        "node": ">=20"
+    },
+    "packageManager": "pnpm@12.11.2",
+    "scripts": {
+        "build": "rm -rf dist && tsc -p tsconfig.build.json",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "lint": "biome check --write .",
+        "lint:ci": "biome ci ."
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.6.9",
+        "@types/node": "^24.19.2",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
+    },
+    "publishConfig": {
+        "access": "public",
+        "provenance": true
+    }
+}
