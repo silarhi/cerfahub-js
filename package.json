@@ -30,17 +30,25 @@
     "engines": {
         "node": ">=20"
     },
-    "packageManager": "pnpm@12.11.2",
+    "packageManager": "pnpm@12.24.0",
     "scripts": {
         "build": "rm -rf dist && tsc -p tsconfig.build.json",
         "test": "vitest run",
+        "test:coverage": "vitest run --coverage",
         "typecheck": "tsc --noEmit",
         "lint": "biome check --write .",
-        "lint:ci": "biome ci ."
+        "lint:ci": "biome ci .",
+        "prepare": "husky"
+    },
+    "lint-staged": {
+        "*.{ts,js,mjs,json}": "biome check --write --no-errors-on-unmatched"
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@types/node": "^24.19.2",
+        "@vitest/coverage-v8": "^5.1.2",
+        "husky": "^9.1.7",
+        "lint-staged": "^17.6.3",
         "typescript": "^7.0.2",
         "vitest": "^5.1.2"
     },

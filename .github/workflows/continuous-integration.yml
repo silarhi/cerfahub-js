@@ -3,11 +3,14 @@ name: 'Continuous Integration'
 on:
     pull_request:
     push:
-        branches: ['main']
+        branches:
+            - '*.x'
+            - 'main'
 
 permissions:
     contents: read
 
+# Supersede outdated runs of a pull request; push runs (head_ref empty) are never cancelled.
 concurrency:
     group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
     cancel-in-progress: true
@@ -64,7 +67,16 @@ jobs:
               run: pnpm install --frozen-lockfile
 
             - name: Test
-              run: pnpm test
+              run: pnpm test:coverage
+
+            - name: Upload coverage
+              if: ${{ !cancelled() && matrix.node == '24' }}
+              uses: actions/upload-artifact@v7
+              with:
+                  name: js-coverage
+                  path: coverage/clover.xml
+                  if-no-files-found: ignore
+                  retention-days: 30
 
     build:
         name: Build
@@ -89,10 +101,20 @@ jobs:
             - name: Build
               run: pnpm build
 
-            # Same tool as release.yml, so this is the tarball that gets published
+            # Same tool as publish.yml, so this is the tarball that gets published
             - name: Package contents
               run: npm pack --dry-run
 
+    coverage:
+        name: Coverage
+        needs: [test]
+        if: ${{ !cancelled() }}
+        permissions:
+            actions: read
+            contents: write
+        uses: silarhi/.github/.github/workflows/coverage-report.yml@main
+
+    # Single required status check for the `main` ruleset, whatever the jobs above become.
     ci-passed:
         name: CI passed
         needs: [lint, test, build]
