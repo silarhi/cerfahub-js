@@ -1,9 +1,9 @@
 # CerfaHub TypeScript SDK
 
-Le client TypeScript de l'[API CerfaHub](https://cerfahub.fr/api) : envoyez les données d'un formulaire CERFA en JSON,
-recevez le PDF officiel rempli.
+The TypeScript client of the [CerfaHub API](https://cerfahub.fr/api): send the data of a French CERFA form as JSON,
+get back the official PDF, filled in.
 
-Le client demande le jeton OAuth2, le garde et le renouvelle, et transforme chaque erreur de l'API en exception.
+The client requests the OAuth2 token, keeps and renews it, and turns each API error into an exception.
 
 ## Installation
 
@@ -11,13 +11,13 @@ Le client demande le jeton OAuth2, le garde et le renouvelle, et transforme chaq
 npm install @silarhi/cerfahub
 ```
 
-Node 20 ou plus (Deno et Bun aussi), sans aucune dépendance : le SDK passe par le `fetch` natif.
+Node 20 or later (Deno and Bun too), with no dependency at all: the SDK uses the native `fetch`.
 
-**Côté serveur uniquement.** Le secret de votre clé API ne doit jamais partir dans un navigateur.
+**Server side only.** The secret of your API key must never reach a browser.
 
-## Votre premier PDF
+## Your first PDF
 
-Créez une clé API depuis votre tableau de bord CerfaHub, puis :
+Create an API key from your CerfaHub dashboard, then:
 
 ```ts
 import { Client } from '@silarhi/cerfahub'
@@ -37,17 +37,17 @@ const pdf = await cerfahub.generate('15776', '02', {
 await pdf.save('cession.pdf')
 ```
 
-Les champs de chaque formulaire, leur type et leurs contraintes sont dans son schéma (`schema()`) et dans l'onglet API
-de sa page sur [cerfahub.fr](https://cerfahub.fr/cerfa).
+The fields of each form, their types and their constraints are in its schema (`schema()`) and in the API tab of its
+page on [cerfahub.fr](https://cerfahub.fr/cerfa). Field names are in French, as on the forms themselves.
 
-Une clé `test_` (environnement Test) marche sans rien changer : ses PDF portent la mention SPÉCIMEN et ne comptent pas
-dans votre plan.
+A `test_` key (Test environment) works without any other change: its PDFs are stamped SPÉCIMEN and do not count
+towards your plan.
 
-## Le jeton
+## The token
 
-Le jeton vaut une heure. Le client le garde en mémoire, ce qui suffit pour un serveur Node qui tourne longtemps. Sur
-une plateforme serverless, où chaque appel peut démarrer un nouveau process, donnez-lui un `tokenStore` (Redis, KV...),
-sinon chaque appel redemandera un jeton et finira bloqué par la limite de débit de `/oauth/token` :
+A token is valid for one hour. The client keeps it in memory, which is enough for a long-running Node server. On a
+serverless platform, where each call may start a new process, give it a `tokenStore` (Redis, KV...), otherwise each
+call will request a new token and end up blocked by the rate limit of `/oauth/token`:
 
 ```ts
 const cerfahub = new Client({
@@ -62,43 +62,43 @@ const cerfahub = new Client({
 })
 ```
 
-## Les méthodes
+## Methods
 
-| Méthode                                                   | Rend                                                  |
-| --------------------------------------------------------- | ----------------------------------------------------- |
-| `cerfas()`                                                | la liste des CERFA disponibles                        |
-| `cerfa(numero, version = 'latest')`                       | un CERFA                                              |
-| `versions(numero)`                                        | ses versions (millésimes)                             |
-| `schema(numero, version = 'latest')`                      | son schéma JSON, sous la clé `schema`                 |
-| `validate(numero, version, data)`                         | `{ valid, cerfa, version }`, sans PDF ni facturation  |
-| `generate(numero, version, data, { storeDocument })`      | un `GeneratedPdf`                                     |
+| Method                                               | Returns                                                |
+| ---------------------------------------------------- | ------------------------------------------------------ |
+| `cerfas()`                                           | the list of available CERFA forms                      |
+| `cerfa(numero, version = 'latest')`                  | a CERFA form                                           |
+| `versions(numero)`                                   | its versions (millésimes)                              |
+| `schema(numero, version = 'latest')`                 | its JSON schema, under the `schema` key                |
+| `validate(numero, version, data)`                    | `{ valid, cerfa, version }`, with no PDF and no billing |
+| `generate(numero, version, data, { storeDocument })` | a `GeneratedPdf`                                       |
 
-`version` vaut `latest` ou un numéro à deux chiffres (`02`). `latest` suit la version la plus récente : en production,
-fixez-la, et passez à la suivante quand vous l'avez testée.
+`version` is `latest` or a two-digit number (`02`). `latest` follows the newest version: in production, pin it, and
+move to the next one once you have tested it.
 
-`GeneratedPdf` a `content` (un `Uint8Array`), `save(chemin)`, `documentId` (quand l'environnement garde ses documents
-dans Mes documents), `requestId` (à donner au support), et `deprecation` / `sunset` quand une version plus récente
-existe ou que celle-ci sera retirée. `{ storeDocument: false }` ne garde pas ce document dans Mes documents.
+`GeneratedPdf` has `content` (a `Uint8Array`), `save(path)`, `documentId` (when the environment keeps its documents in
+Mes documents), `requestId` (to give to support), and `deprecation` / `sunset` when a newer version exists or this one
+is going to be retired. `{ storeDocument: false }` does not keep this document in Mes documents.
 
-## Les erreurs
+## Errors
 
-Toutes les erreurs étendent `CerfaHubError`. Celles de l'API étendent `ApiError`, qui porte `status`, `title`, `detail`,
-`requestId` et `problem`.
+Every error extends `CerfaHubError`. Those of the API extend `ApiError`, which carries `status`, `title`, `detail`,
+`requestId` and `problem`.
 
-| Erreur                 | Statut   | Quand                                                        |
-| ---------------------- | -------- | ------------------------------------------------------------ |
-| `ValidationError`      | 422      | les données ne suivent pas le schéma : `violations`          |
-| `PaymentRequiredError` | 402      | les générations du mois sont épuisées, ou une facture attend |
-| `RateLimitError`       | 429      | trop d'appels : `retryAfter` secondes à attendre             |
-| `AuthenticationError`  | 401, 403 | clé refusée, ou scope manquant                               |
-| `NotFoundError`        | 404      | CERFA ou version introuvable                                 |
-| `NotAvailableError`    | 409      | version pas encore disponible à la génération                |
-| `GoneError`            | 410      | version retirée                                              |
-| `ApiError`             | autre    | 400, 406, 413, 5xx                                           |
-| `TransportError`       |          | l'API n'a pas pu être jointe                                 |
-| `UnexpectedResponseError` |       | une réponse qui n'est pas celle de l'API (proxy, mauvaise URL) |
+| Error                     | Status   | When                                                           |
+| ------------------------- | -------- | -------------------------------------------------------------- |
+| `ValidationError`         | 422      | the data does not match the schema: `violations`               |
+| `PaymentRequiredError`    | 402      | the generations of the month are used up, or an invoice is due |
+| `RateLimitError`          | 429      | too many calls: wait `retryAfter` seconds                      |
+| `AuthenticationError`     | 401, 403 | key refused, or missing scope                                  |
+| `NotFoundError`           | 404      | unknown CERFA or version                                       |
+| `NotAvailableError`       | 409      | version not available for generation yet                       |
+| `GoneError`               | 410      | retired version                                                |
+| `ApiError`                | other    | 400, 406, 413, 5xx                                             |
+| `TransportError`          |          | the API could not be reached                                   |
+| `UnexpectedResponseError` |          | an answer that is not the API's (proxy, wrong URL)             |
 
-Une erreur 422 donne chaque champ en cause, pour l'afficher sous le bon champ de votre formulaire :
+A 422 error gives each faulty field, so that you can show it under the right field of your form:
 
 ```ts
 import { ValidationError } from '@silarhi/cerfahub'
@@ -108,14 +108,14 @@ try {
 } catch (error) {
     if (error instanceof ValidationError) {
         for (const { propertyPath, message, code } of error.violations) {
-            // propertyPath : "/vendeur/nom" (JSON Pointer)
+            // propertyPath: "/vendeur/nom" (JSON Pointer)
         }
     }
 }
 ```
 
-Le client ne réessaie pas tout seul après une 429 : à vous de décider d'attendre ou de mettre l'appel en file.
+The client does not retry on its own after a 429: it is up to you to wait or to queue the call.
 
-## Licence
+## License
 
-MIT, voir [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

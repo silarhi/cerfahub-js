@@ -2,5 +2,5 @@
 
 ## 1.0.0
 
-- Le client de l'API CerfaHub : jeton client credentials gardé et renouvelé, `cerfas()`, `cerfa()`, `versions()`,
-  `schema()`, `validate()`, `generate()`, une exception par erreur de l'API.
+- The CerfaHub API client: client credentials token kept and renewed, `cerfas()`, `cerfa()`, `versions()`, `schema()`,
+  `validate()`, `generate()`, an exception per API error.
