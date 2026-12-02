@@ -116,6 +116,10 @@ try {
 
 The client does not retry on its own after a 429: it is up to you to wait or to queue the call.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT License. See [LICENSE](LICENSE) for details.
