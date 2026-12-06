@@ -44,7 +44,7 @@
         "*.{ts,js,mjs,json}": "biome check --write --no-errors-on-unmatched"
     },
     "devDependencies": {
-        "@biomejs/biome": "2.6.9",
+        "@biomejs/biome": "2.6.10",
         "@types/node": "^24.19.2",
         "@vitest/coverage-v8": "^5.1.2",
         "husky": "^9.1.7",
